@@ -1,0 +1,265 @@
+/* FONT */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg,#e2e8ff,#c9d6ff);
+    padding: 20px;
+}
+
+/* MAIN CONTAINER */
+.container {
+    background: #ffffff;
+    width: 850px;
+    border-radius: 25px;
+    padding: 35px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.15);
+    position: relative;
+}
+
+/* Header */
+.header h2 {
+    font-size: 32px;
+    color: #0774f1;
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.header p {
+    text-align: center;
+    color: #555;
+    margin-bottom: 25px;
+}
+
+/* PROGRESS BAR */
+.progress-container {
+    display: flex;
+    justify-content: space-between;
+    margin: 25px 0 40px;
+    position: relative;
+}
+
+.progress-container::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 33px;
+    transform: translateY(-50%);
+    width: calc(100% - 70px);
+    height: 4px;
+    background: #d7e3ff;
+    border-radius: 5px;
+}
+
+.progress {
+    position: absolute;
+    top: 50%;
+    left: 33px;
+    height: 4px;
+    width: 0%;
+    background: #0774f1;
+    transition: 0.3s;
+    border-radius: 5px;
+    transform: translateY(-50%);
+}
+
+.progress-step {
+    width: 45px;
+    height: 45px;
+    background: #d7e3ff;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    font-weight: 600;
+    position: relative;
+}
+
+.progress-step::after {
+    content: attr(data-title);
+    position: absolute;
+    top: 55px;
+    font-size: 13px;
+    color: #666;
+}
+
+.progress-step-active {
+    background: #0774f1;
+    color: #fff;
+}
+
+/* FORM */
+.form-step {
+    display: none;
+    animation: fade 0.3s ease-in-out;
+}
+
+.form-step-active {
+    display: block;
+}
+
+@keyframes fade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* INPUT FIELDS */
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #333;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #dbe4ff;
+    outline: none;
+    background: #f4f6ff;
+    font-size: 15px;
+    transition: .3s;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    border-color: #0774f1;
+    background: #eaf1ff;
+}
+
+/* Upload Box */
+.upload-box small {
+    color: #777;
+    font-size: 13px;
+}
+
+/* SUMMARY BOX */
+.summary-box {
+    background: #f1f6ff;
+    padding: 12px 15px;
+    border-left: 4px solid #0774f1;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+/* BUTTONS */
+.btns-group {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.btn {
+    padding: 12px 25px;
+    text-decoration: none;
+    background: #0774f1;
+    color: white;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: .3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn:hover {
+    background: #065fd2;
+}
+
+.btn.btn-prev {
+    background: #d0ddff;
+    color: #0774f1;
+}
+
+.btn.btn-prev:hover {
+    background: #c0cfff;
+}
+
+.btn-submit {
+    background: #0c8c4b !important;
+}
+
+.btn-submit:hover {
+    background: #0a783f !important;
+}
+
+/* SUCCESS MESSAGE */
+.success-message {
+    display: none;
+    text-align: center;
+    padding: 25px;
+}
+
+.icon-circle {
+    width: 80px;
+    height: 80px;
+    background: #0c8c4b;
+    color: white;
+    font-size: 32px;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.success-message h3 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.success-message p {
+    color: #555;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    
+    .container {
+        padding: 20px;
+        width: 100%;
+    }
+
+    .progress-step {
+        width: 38px;
+        height: 38px;
+        font-size: 13px;
+    }
+
+    .progress-step::after {
+        font-size: 11px;
+    }
+
+    .header h2 {
+        font-size: 26px;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .btns-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+}

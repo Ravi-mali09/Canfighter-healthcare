@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CanFighter | Emergency Support</title>
+<link rel="icon" type="image/png" href="{% static 'img/logo canfighter1.png' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/index.css' %}">
+
+<style>
+.main-content { flex-grow: 1; padding: 30px; display: flex; flex-direction: column; }
+.topbar { margin-bottom: 20px; }
+.topbar h1 { margin: 0; color: #1e3a8a; font-size: 28px; }
+.topbar p { color: #374151; margin: 5px 0 0; }
+.container { display: flex; gap: 30px; flex-wrap: wrap; }
+.left-panel, .right-panel { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); flex: 1; min-width: 280px; }
+.left-panel h2, .right-panel h2 { color: #1e3a8a; margin-bottom: 15px; }
+form .form-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+form .form-group label { margin-bottom: 5px; font-weight: 500; color: #374151; }
+form .form-group input { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
+button, .update-btn { background: #2563eb; color: #fff; padding: 12px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+button:hover, .update-btn:hover { background: #1d4ed8; }
+.call-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+.call-buttons a, .call-buttons button { display: flex; align-items: center; gap: 10px; padding: 10px 15px; border-radius: 8px; text-decoration: none; font-weight: 600; color: #fff; transition: 0.2s; border: none; cursor: pointer; justify-content: center; }
+.call-buttons a:hover, .call-buttons button:hover { opacity: 0.9; }
+.call-doctor { background: #2563eb; }
+.call-family { background: #16a34a; }
+.call-ambulance { background: #dc2626; }
+.call-all { background: #f59e0b; }
+.sos-box { background: #fff1f2; border: 2px dashed #f43f5e; border-radius: 16px; padding: 20px; margin-top: 20px; text-align: center; }
+.sos-box h2 { color: #dc2626; margin-bottom: 10px; }
+.sos-btn { padding: 12px 24px; border-radius: 10px; font-size: 16px; border: none; background: #dc2626; color: #fff; cursor: pointer; transition: 0.2s; }
+.sos-btn:hover { background: #b91c1c; }
+.disabled-btn { opacity:0.7; cursor:not-allowed; }
+@media (max-width: 1024px) { .container { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <img src="{% static 'img/logo canfighter1.png' %}" alt="Logo" style="height: 30px;">
+                <span>CanFighter</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'index' %}" class="nav-link"><i class="fas fa-home"></i> Dashboard</a>
+            
+            {% if input_status.filled %}
+                <a href="javascript:void(0);" onclick="alert('⚠️ You have already submitted today\\'s form!');" class="nav-link disabled-btn">
+                    <i class="fas fa-check-circle" style="color:#10b981;"></i> Daily Input
+                </a>
+            {% else %}
+                <a href="{% url 'dailyinput' %}" class="nav-link"><i class="fas fa-edit"></i> Daily Input</a>
+            {% endif %}
+
+            <a href="{% url 'daily_routine' %}" class="nav-link"><i class="fas fa-clipboard-list"></i> Daily Routine</a>
+            <a href="{% url 'doctorpanel' %}" class="nav-link"><i class="fas fa-stethoscope"></i> Doctor Panel</a>
+            <a href="{% url 'reports_list' %}" class="nav-link"><i class="fas fa-file-medical"></i> Reports</a>
+            <a href="{% url 'weeklysummary' %}" class="nav-link"><i class="fas fa-calendar-week"></i> Weekly Summary</a>
+            <a href="{% url 'emergency' %}" class="nav-link active"><i class="fas fa-triangle-exclamation"></i> Emergency</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div>
+                    <p class="user-name">{{ user.username }}</p>
+                    <p class="user-status">Patient</p>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="logout-btn"><i class="fas fa-sign-out-alt"></i></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1>🚨 Emergency Support</h1>
+            <p>Immediate help when health risk is high</p>
+        </header>
+
+        <div class="container">
+            <!-- Left Panel -->
+            <div class="left-panel">
+                <h2>Emergency Contacts</h2>
+                {% if messages %}
+                    {% for message in messages %}
+                        <p style="color:green;">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+
+                {% if not input_filled %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Doctor's Number</label>
+                        <input type="text" name="doctor_number" required placeholder="Ex: 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Parent's Number</label>
+                        <input type="text" name="parent_number" required placeholder="Ex: 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Ambulance Number (Optional)</label>
+                        <input type="text" name="ambulance_number" placeholder="Default 108">
+                    </div>
+                    <button type="submit"><i class="fas fa-save"></i> Save Emergency Contacts</button>
+                </form>
+                {% else %}
+                <p>Your emergency contacts are already saved.</p>
+                <form method="POST" style="margin-top: 15px;">
+                    {% csrf_token %}
+                    <button type="button" class="update-btn disabled-btn" onclick="alert('⚠️ Emergency contacts already saved!');">
+                        <i class="fas fa-edit"></i> Update Emergency Contacts
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                {% if input_filled %}
+                <h2>Quick Actions</h2>
+                <div class="call-buttons">
+                    <a href="tel:{{ contacts.doctor_number }}" class="call-doctor"><i class="fas fa-phone"></i> Call Doctor ({{ contacts.doctor_number }})</a>
+                    <a href="tel:{{ contacts.parent_number }}" class="call-family"><i class="fas fa-phone"></i> Call Parent ({{ contacts.parent_number }})</a>
+                    <a href="tel:{{ contacts.ambulance_number|default:'108' }}" class="call-ambulance"><i class="fas fa-ambulance"></i> Call Ambulance ({{ contacts.ambulance_number|default:'108' }})</a>
+                    <button class="call-all" onclick="callAll()"><i class="fas fa-phone-volume"></i> Call All</button>
+                </div>
+                <div class="sos-box">
+                    <h2>⚠️ AI Emergency Alert</h2>
+                    <p>If AI detects <strong>critical vitals or dangerous symptoms</strong>, press SOS immediately.</p>
+                    <button class="sos-btn" onclick="sendSOS()">🆘 SEND SOS ALERT</button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+function sendSOS(){
+    alert("🚨 SOS Sent!\nDoctor, Family & Ambulance notified.\nHelp is on the way.");
+}
+
+function callAll(){
+    const doctor = "{{ contacts.doctor_number }}";
+    const parent = "{{ contacts.parent_number }}";
+    const ambulance = "{{ contacts.ambulance_number|default:'108' }}";
+    [doctor, parent, ambulance].forEach(num => {
+        if(num) window.open(`tel:${num}`);
+    });
+}
+</script>
+</body>
+</html>

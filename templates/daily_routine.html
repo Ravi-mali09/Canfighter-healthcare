@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CanFighter - Today's Medical Plan</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo canfighter1.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <style>
+        .page-container { padding: 30px; background-color: #f8faff; min-height: 100vh; }
+        
+        /* Highlight Box */
+        .highlight-box {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: white; padding: 25px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 30px; box-shadow: 0 4px 15px rgba(37,99,235,0.2);
+        }
+        .highlight-text h3 { margin: 0; font-size: 1rem; opacity: 0.9; text-transform: uppercase; }
+        .highlight-text p { margin: 5px 0 0; font-size: 1.5rem; font-weight: bold; }
+
+        /* Grid Layout */
+        .routine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        /* Medical Card Style */
+        .med-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05); border: 1px solid #eef2f6;
+            height: 100%; display: flex; flex-direction: column;
+        }
+        .med-header {
+            padding: 15px 20px; font-weight: bold; font-size: 1.1rem;
+            display: flex; align-items: center; gap: 10px; color: white;
+        }
+        .med-body {
+            padding: 25px; color: #374151; font-size: 1rem; line-height: 1.8;
+            white-space: pre-wrap; /* Important for AI formatting */
+        }
+
+        /* Colors for Categories */
+        .head-diet { background: #10b981; }    /* Green */
+        .head-exer { background: #f59e0b; }    /* Orange */
+        .head-doc  { background: #ef4444; }    /* Red */
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 60px; background: white; border-radius: 15px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        {% comment %} <aside class="sidebar">
+            <div class="sidebar-header"><div class="logo"><img src="{% static 'img/logo canfighter1.png' %}" style="height:30px;"><span>CanFighter</span></div></div>
+            <nav class="sidebar-nav">
+                <a href="{% url 'index' %}" class="nav-link"><i class="fas fa-home"></i> Dashboard</a>
+                {% if input_status.filled %}
+                    <a href="#" class="nav-link"><i class="fas fa-check-circle"></i> Daily Input</a>
+                {% else %}
+                    <a href="{% url 'dailyinput' %}" class="nav-link"><i class="fas fa-edit"></i> Daily Input</a>
+                {% endif %}
+                <a href="#" class="nav-link active"><i class="fas fa-clipboard-list"></i> Daily Routine</a>
+                <a href="{% url 'doctorpanel'%}" class="nav-link"><i class="fas fa-stethoscope"></i> Doctor Panel</a>
+                <a href="{% url 'reports_list' %}" class="nav-link"><i class="fas fa-file-medical"></i> Reports</a>
+                <a href="{% url 'logout'%}" class="logout-btn"><i class="fas fa-sign-out-alt"></i></a>
+            </nav>
+        </aside> {% endcomment %}
+        <aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <img src="{% static 'img/logo canfighter1.png' %}" alt="Logo" style="height: 30px;">
+            <span>CanFighter</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="{% url 'index' %}" class="nav-link">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+
+        {% if input_status.filled %}
+            <a href="javascript:void(0);" class="nav-link" style="opacity:0.7; cursor:not-allowed;">
+                <i class="fas fa-check-circle" style="color:#10b981;"></i> Daily Input
+            </a>
+        {% else %}
+            <a href="{% url 'dailyinput' %}" class="nav-link">
+                <i class="fas fa-edit"></i> Daily Input
+            </a>
+        {% endif %}
+
+        <!-- DAILY ROUTINE ACTIVE -->
+        <a href="{% url 'daily_routine' %}" class="nav-link active">
+            <i class="fas fa-clipboard-list"></i> Daily Routine
+        </a>
+
+        <a href="{% url 'doctorpanel' %}" class="nav-link">
+            <i class="fas fa-stethoscope"></i> Doctor Panel
+        </a>
+
+
+        <a href="{% url 'reports_list' %}" class="nav-link">
+            <i class="fas fa-file-medical"></i> Reports
+        </a>
+
+        <a href="{% url 'weeklysummary' %}" class="nav-link">
+            <i class="fas fa-calendar-week"></i> Weekly Summary
+        </a>
+
+        <a href="{% url 'emergency' %}" class="nav-link">
+            <i class="fas fa-triangle-exclamation"></i> Emergency
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div>
+                <p class="user-name">{{ user.username }}</p>
+                <p class="user-status">Patient</p>
+            </div>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+        </a>
+    </div>
+</aside>
+
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 id="page-title">Today's Medical Plan 🩺</h1>
+                    <p id="page-subtitle">{{ now|date:"l, d M Y" }}</p>
+                </div>
+                <div class="topbar-right">
+                    <button class="icon-btn"><a href="{% url 'editProfile'%}"><i class="fas fa-pen"></i></a></button>
+                </div>
+            </header>
+
+            <div class="page-container">
+                {% if todays_plan %}
+                    
+                    <div class="highlight-box">
+                        <div class="highlight-text">
+                            <h3><i class="fas fa-tint"></i> Hydration Target</h3>
+                            <p>{{ todays_plan.hydration_goal }}</p>
+                        </div>
+                        <i class="fas fa-glass-water" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+
+                    <div class="routine-grid">
+                        
+                        <div class="med-card">
+                            <div class="med-header head-diet">
+                                <i class="fas fa-utensils"></i> Personalized Nutrition
+                            </div>
+                            <div class="med-body">{{ todays_plan.diet_advice|linebreaks }}</div>
+                        </div>
+
+                        <div class="med-card">
+                            <div class="med-header head-exer">
+                                <i class="fas fa-battery-half"></i> Activity & Rest Management
+                            </div>
+                            <div class="med-body">{{ todays_plan.exercise_advice|linebreaks }}</div>
+                        </div>
+
+                        <div class="med-card">
+                            <div class="med-header head-doc">
+                                <i class="fas fa-user-md"></i> Oncologist's Guidance
+                            </div>
+                            <div class="med-body">{{ todays_plan.doctor_advice|linebreaks }}</div>
+                        </div>
+
+                    </div>
+
+                {% else %}
+                    <div class="empty-state">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3063/3063822.png" style="width: 100px; opacity: 0.6; margin-bottom: 20px;">
+                        <h2 style="color: #333;">No Plan Generated Yet</h2>
+                        <p style="color: #666; margin-bottom: 20px;">
+                            We need your current health status to generate a safe, doctor-approved plan for today.
+                        </p>
+                        <a href="{% url 'dailyinput' %}" class="btn" style="background:#4F46E5; color:white; padding:12px 30px; border-radius:8px; text-decoration:none;">
+                            <i class="fas fa-edit"></i> Fill Daily Input
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

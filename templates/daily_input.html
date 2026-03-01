@@ -1,0 +1,347 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanFighter - Daily Input</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <style>
+        /* Aapki Di Hui Custom Blue & White Theme */
+        .page-container {
+            background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .daily-wrapper {
+            max-width: 600px; /* Center mein rakhne ke liye width set ki */
+            margin: 20px auto;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 50, 150, 0.1);
+            border: 1px solid #bfdbfe;
+            background: #ffffff;
+            overflow: hidden;
+            position: relative;
+            padding: 40px 30px;
+        }
+        .daily-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 6px;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+        }
+        
+        /* Step Visibility Logic */
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Card & Inputs */
+        .daily-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .daily-card label {
+            color: #1e3a8a;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 14px;
+        }
+        .daily-card input:not([type="range"]), 
+        .daily-card select, 
+        .daily-card textarea {
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            color: #334155;
+            border-radius: 10px;
+            padding: 12px 15px;
+            width: 100%;
+            margin-bottom: 15px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .daily-card input:focus, .daily-card select:focus, .daily-card textarea:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Buttons Style */
+        .daily-actions { display: flex; gap: 15px; justify-content: flex-end; }
+        .btn-daily { border-radius: 10px; font-weight: 600; padding: 12px 24px; cursor: pointer; border: none; transition: 0.3s; }
+        .btn-daily.next, .btn-daily.submit { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; }
+        .btn-daily.next:hover, .btn-daily.submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(37,99,235,0.4); }
+        .btn-daily.back { background: #e2e8f0; color: #475569; }
+
+        /* Stepper Style */
+        .stepper { display: flex; align-items: center; justify-content: center; margin-bottom: 30px; }
+        .dot { width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #64748b; transition: 0.3s; }
+        .line { height: 3px; width: 50px; background: #e2e8f0; transition: 0.3s; }
+        .dot.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; box-shadow: 0 4px 10px rgba(37,235,0.3); }
+        .line.active { background: #3b82f6; }
+
+        /* AI Hint */
+        .ai-hint { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e40af; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 13px; }
+        .range-val { font-weight: bold; color: #2563eb; float: right; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        {% comment %} <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="{% static 'img/logo canfighter1.png' %}" alt="Logo" style="height: 30px;">
+                    <span>CanFighter</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{% url 'index' %}" class="nav-link"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="{% url 'dailyinput' %}" class="nav-link active"><i class="fas fa-edit"></i> Daily Input</a>
+                <a href="{% url 'doctorpanel' %}" class="nav-link"><i class="fas fa-stethoscope"></i> Doctor Panel</a>
+                <a href="{% url 'emergency' %}" class="nav-link"><i class="fas fa-triangle-exclamation"></i> Emergency</a>
+                <a href="{% url 'weeklysummary' %}" class="nav-link"><i class="fas fa-calendar-week"></i> Weekly Summary</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <img src="https://via.placeholder.com/40" alt="User">
+                    <div>
+                        <p class="user-name">{{ user.username }}</p>
+                        <p class="user-status">Patient</p>
+                    </div>
+                </div>
+                <a href="{% url 'logout' %}" class="logout-btn"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </aside> {% endcomment %}
+
+        <aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <img src="{% static 'img/logo canfighter1.png' %}" alt="Logo" style="height: 30px;">
+            <span>CanFighter</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="{% url 'index' %}" class="nav-link">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+
+        <!-- DAILY INPUT ACTIVE -->
+        <a href="{% url 'dailyinput' %}" class="nav-link active">
+            <i class="fas fa-edit"></i> Daily Input
+        </a>
+
+        <a href="{% url 'daily_routine' %}" class="nav-link">
+            <i class="fas fa-clipboard-list"></i> Daily Routine
+        </a>
+
+        <a href="{% url 'doctorpanel' %}" class="nav-link">
+            <i class="fas fa-stethoscope"></i> Doctor Panel
+        </a>
+
+
+        <a href="{% url 'reports_list' %}" class="nav-link">
+            <i class="fas fa-file-medical"></i> Reports
+        </a>
+
+        <a href="{% url 'weeklysummary' %}" class="nav-link">
+            <i class="fas fa-calendar-week"></i> Weekly Summary
+        </a>
+
+        <a href="{% url 'emergency' %}" class="nav-link">
+            <i class="fas fa-triangle-exclamation"></i> Emergency
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div>
+                <p class="user-name">{{ user.username }}</p>
+                <p class="user-status">Patient</p>
+            </div>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+        </a>
+    </div>
+</aside>
+
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1>Daily Health Input</h1>
+                    <p>Track your recovery journey daily</p>
+                </div>
+                <div class="topbar-right">
+                    <a href="{% url 'editProfile' %}" class="icon-btn"><i class="fas fa-pen"></i></a>
+                    <button class="icon-btn"><i class="fas fa-bell"></i><span class="notification-badge">3</span></button>
+                </div>
+            </header>
+
+            <div class="page-container">
+                <div class="daily-wrapper">
+                    <div class="stepper">
+                        <div class="dot active" id="d0">1</div>
+                        <div class="line" id="l1"></div>
+                        <div class="dot" id="d1">2</div>
+                        <div class="line" id="l2"></div>
+                        <div class="dot" id="d2">3</div>
+                        <div class="line" id="l3"></div>
+                        <div class="dot" id="d3">4</div>
+                    </div>
+
+                    <form id="dailyForm" method="POST" action="{% url 'dailyinput' %}">
+                        {% csrf_token %}
+                        
+                        <div class="step active">
+                            <div class="daily-card">
+                                <label>How are you feeling today?</label>
+                                <select name="feeling" id="feeling" required>
+                                    <option value="Good">Good</option>
+                                    <option value="Normal" selected>Normal</option>
+                                    <option value="Bad">Bad</option>
+                                </select>
+
+                                <label>Energy Level (0-10) <span class="range-val" id="energyVal">5</span></label>
+                                <input type="range" name="energy" min="0" max="10" value="5" id="energy">
+                                <div class="ai-hint" id="energyHint">✅ AI: Energy level looks fine.</div>
+
+                                <label style="margin-top:15px;">Overall Mood</label>
+                                <select name="mood" id="mood">
+                                    <option value="Happy">Happy</option>
+                                    <option value="Neutral" selected>Neutral</option>
+                                    <option value="Sad">Sad</option>
+                                    <option value="Anxious">Anxious</option>
+                                </select>
+                            </div>
+                            <div class="daily-actions">
+                                <button type="button" class="btn-daily next" onclick="nextStep()">Next ➜</button>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="daily-card">
+                                <label>Any Health Risks / Discomfort?</label>
+                                <select name="risk" id="risk">
+                                    <option value="Low" selected>Low (Feeling Stable)</option>
+                                    <option value="Medium">Medium (Minor Pain/Issues)</option>
+                                    <option value="High">High (Immediate Concern)</option>
+                                </select>
+                                <p style="font-size: 12px; color: #64748b;">This helps AI to alert your doctor if needed.</p>
+
+                                <label style="margin-top:12px; font-weight:700;">Symptoms (hold Ctrl/Cmd to select multiple)</label>
+                                <select name="symptoms" id="symptoms" multiple size="6" style="width:100%;margin-bottom:12px;padding:10px;border-radius:8px;border:2px solid #e2e8f0;background:#fff;">
+                                    <option value="Pain">Pain</option>
+                                    <option value="Nausea">Nausea</option>
+                                    <option value="Vomiting">Vomiting</option>
+                                    <option value="Fever">Fever</option>
+                                    <option value="Cough">Cough</option>
+                                    <option value="Shortness of Breath">Shortness of Breath</option>
+                                    <option value="Bleeding">Bleeding</option>
+                                    <option value="Swelling">Swelling</option>
+                                </select>
+
+                                <label>Other body problems / details</label>
+                                <textarea name="other_problems" id="other_problems" rows="3" placeholder="Describe any other issues or body problems here (e.g., unusual swelling, skin changes, severe pain location, wounds, etc.)"></textarea>
+                            </div>
+                            <div class="daily-actions">
+                                <button type="button" class="btn-daily back" onclick="prevStep()">Back</button>
+                                <button type="button" class="btn-daily next" onclick="nextStep()">Next ➜</button>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="daily-card">
+                                <label>Last Meal Type</label>
+                                <select name="meal" id="meal">
+                                    <option value="Breakfast">Breakfast</option>
+                                    <option value="Lunch">Lunch</option>
+                                    <option value="Dinner">Dinner</option>
+                                    <option value="Snack">Snack</option>
+                                </select>
+                                <label>What did you eat?</label>
+                                <textarea name="food" id="food" rows="3" placeholder="Example: Oats with fruits, Grilled chicken..."></textarea>
+                            </div>
+                            <div class="daily-actions">
+                                <button type="button" class="btn-daily back" onclick="prevStep()">Back</button>
+                                <button type="button" class="btn-daily next" onclick="nextStep()">Next ➜</button>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="daily-card">
+                                <label>Sleep Duration (Hours)</label>
+                                <input type="number" name="sleep" id="sleep" placeholder="8" min="0" max="24">
+                                <label>Sleep Quality</label>
+                                <select name="sleepQ" id="sleepQ">
+                                    <option value="Good">Good Sleep</option>
+                                    <option value="Average">Average</option>
+                                    <option value="Poor">Poor / Interrupted</option>
+                                </select>
+                            </div>
+                            <div class="daily-actions">
+                                <button type="button" class="btn-daily back" onclick="prevStep()">Back</button>
+                                <button type="submit" class="btn-daily submit">💾 Save & Analyze</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let step = 0;
+        const steps = document.querySelectorAll(".step");
+        const dots = document.querySelectorAll(".dot");
+        const lines = document.querySelectorAll(".line");
+
+        function updateStepper() {
+            dots.forEach((d, i) => d.classList.toggle("active", i <= step));
+            lines.forEach((l, i) => l.classList.toggle("active", i < step));
+        }
+
+        function showStep() {
+            steps.forEach(s => s.classList.remove("active"));
+            steps[step].classList.add("active");
+            updateStepper();
+        }
+
+        function nextStep() {
+            // Validation (Optional but recommended)
+            if (step === 2 && document.getElementById('food').value.trim() === "") {
+                alert("Please enter food details"); return;
+            }
+            if (step < 3) { step++; showStep(); }
+        }
+
+        function prevStep() {
+            if (step > 0) { step--; showStep(); }
+        }
+
+        // Energy slider logic
+        const energyInput = document.getElementById("energy");
+        const energyVal = document.getElementById("energyVal");
+        const energyHint = document.getElementById("energyHint");
+
+        energyInput.oninput = e => {
+            const val = e.target.value;
+            energyVal.innerText = val;
+            if (val < 4) {
+                energyHint.innerText = "⚠ AI Alert: Low energy detected.";
+                energyHint.style.color = "#ef4444";
+            } else {
+                energyHint.innerText = "✅ AI: Energy level looks fine.";
+                energyHint.style.color = "#1e40af";
+            }
+        };
+    </script>
+</body>
+</html>

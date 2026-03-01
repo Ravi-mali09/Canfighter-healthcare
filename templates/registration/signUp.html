@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignUp</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo canfighter1.png' %}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+.bg-body {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* Background image layer */
+.bg-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("{% static 'img/bg-demo2.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    filter: blur(2px);
+    transform: scale(1.1); /* blur edges hide */
+    z-index: -2;
+}
+
+/* White overlay for ad vibe */
+.bg-body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.31);
+    z-index: -1;
+}
+
+/* Main container (form clear rahe) */
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+ /* Chrome / Edge */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+
+        input[type="password"]::-webkit-credentials-auto-fill-button,
+        input[type="password"]::-webkit-textfield-decoration-container {
+            display: none !important;
+            visibility: hidden;
+        }
+</style>
+</head>
+
+<body class="bg-body">
+    <div class="container">
+        <!-- LEFT PANEL -->
+        <div class="welcome-section">
+            <img src="{% static 'img/logo.jpeg' %}" class="logo">  <!-- SAME LOGO AS SIGNIN -->
+            <h2>Join AI Cancer Care</h2>
+            <p>Create your account and start your health journey.</p>
+
+            <a href="{% url 'signin' %}" class="signup-btn">Already have an account?</a>
+        </div>
+
+        <!-- RIGHT BLUE PANEL -->
+        <div class="login">
+            <form action="" method="POST">
+                {% csrf_token %} 
+
+                <h1>Sign Up</h1>
+
+                <div class="input-box">
+                    <input type="text" placeholder="Full Name" name="fullnametxt" required>
+                    <i class='bx bxs-user'></i>
+                </div>
+
+                <div class="input-box">
+                    <input type="email" placeholder="E-mail" name="emailtxt" required>
+                    <i class='bx bx-envelope'></i>
+                </div>
+
+                <div class="input-box">
+                    <input type="text" placeholder="Username" name="usernametxt" required>
+                    <i class='bx bxs-user-circle'></i>
+                </div>
+
+                <!-- PASSWORD -->
+            <div class="input-box">
+                <input type="password" id="password" placeholder="Password" required name="passwordtxt">
+                <i class="bx bx-show eye-icon"
+                   onclick="togglePassword('password', this)"></i>
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="input-box">
+                <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                <i class="bx bx-show eye-icon"
+                   onclick="togglePassword('confirmPassword', this)"></i>
+            </div>
+
+                <button type="submit" class="btn">Create Account</button>
+
+                <div class="social-icon">
+                    <p style="color: white; margin-top: 10px;">{{ msg }}</p>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+<!-- JS -->
+<script>
+function togglePassword(inputId, icon){
+    const input = document.getElementById(inputId);
+
+    if(input.type === "password"){
+        input.type = "text";
+        icon.className = "bx bx-hide eye-icon";
+    } else {
+        input.type = "password";
+        icon.className = "bx bx-show eye-icon";
+    }
+}
+</script>
+</body>
+</html>

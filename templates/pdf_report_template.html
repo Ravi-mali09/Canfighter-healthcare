@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Helvetica, sans-serif; color: #333; }
+        .header { text-align: center; border-bottom: 2px solid #4F46E5; padding-bottom: 20px; margin-bottom: 20px; }
+        h1 { color: #4F46E5; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 12px; }
+        th { background-color: #4F46E5; color: white; }
+        .risk-High { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CanFighter Health Report</h1>
+        <p><strong>Patient:</strong> {{ user.username }}</p>
+        <p><strong>Period:</strong> {{ start_date }} to {{ end_date }}</p>
+    </div>
+
+    <h3>Weekly Overview</h3>
+    <p>This report contains a summary of your daily health inputs for the past 7 days.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Mood</th>
+                <th>Energy</th>
+                <th>Risk</th>
+                <th>Sleep</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in data_list %}
+            <tr>
+                <td>{{ item.created_at|date:"d M Y" }}</td>
+                <td>{{ item.mood }}</td>
+                <td>{{ item.energy_level }}/10</td>
+                <td class="risk-{{ item.risk_level }}">{{ item.risk_level }}</td>
+                <td>{{ item.sleep_hours }} hrs</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 50px; text-align: center; font-size: 10px; color: gray;">
+        <p>Automated Report - CanFighter System</p>
+    </div>
+</body>
+</html>

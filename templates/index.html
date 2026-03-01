@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanFighter - Dashboard</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo canfighter1.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Status Banner */
+        .status-banner { width: 100%; padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); font-family: sans-serif; }
+        .status-content { display: flex; align-items: center; gap: 15px; font-size: 1.1rem; font-weight: 500; }
+        .status-content i { font-size: 1.4rem; }
+        .status-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .status-pending { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+        .status-btn { background: #ea580c; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 0.9rem; font-weight: bold; transition: background 0.3s; }
+        .status-btn:hover { background: #c2410c; }
+
+        /* Notification Dropdown */
+        .notification-wrapper { position: relative; display: inline-block; }
+        .notification-dropdown { display: none; position: absolute; right: 0; top: 50px; width: 300px; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; overflow: hidden; }
+        .notification-dropdown.active { display: block; }
+        .notif-header { background: #4F46E5; color: white; padding: 10px 15px; font-weight: bold; }
+        .notif-item { padding: 12px 15px; border-bottom: 1px solid #eee; font-size: 0.9rem; display: flex; align-items: start; gap: 10px; }
+        .notif-item:hover { background: #f9fafb; }
+        .notif-icon { color: #e11d48; margin-top: 3px; }
+
+        /* Summary Cards */
+        .summary-card { text-align: left; padding: 20px !important; }
+        .summary-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: #555; font-size: 0.9rem; font-weight: bold; text-transform: uppercase; }
+        .summary-value { font-size: 1.4rem; font-weight: bold; color: #333; margin-bottom: 5px; }
+        .summary-sub { font-size: 0.9rem; color: #666; }
+        .summary-icon-box { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; }
+        .bg-diet { background: #10b981; } .bg-sleep { background: #6366f1; } .bg-meds { background: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="{% static 'img/logo canfighter1.png' %}" alt="Logo" style="height: 30px;">
+                    <span>CanFighter</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{% url 'index' %}" class="nav-link active"><i class="fas fa-home"></i> Dashboard</a>
+                
+                {% if input_status.filled %}
+                    <a href="javascript:void(0);" onclick="alert('⚠️ You have already submitted today\'s form!\n\nPlease come back tomorrow.');" class="nav-link" style="opacity: 0.7; cursor: not-allowed;">
+                        <i class="fas fa-check-circle" style="color: #10b981;"></i> Daily Input
+                    </a>
+                {% else %}
+                    <a href="{% url 'dailyinput' %}" class="nav-link"><i class="fas fa-edit"></i> Daily Input</a>
+                {% endif %}
+                <a href="{% url 'daily_routine' %}" class="nav-link"><i class="fas fa-clipboard-list"></i> Daily Routine</a>
+                <a href="{% url 'doctorpanel'%}" class="nav-link"><i class="fas fa-stethoscope"></i> Doctor Panel</a>
+                <a href="{% url 'reports_list' %}" class="nav-link"><i class="fas fa-file-medical"></i> Reports</a>
+                <a href="{% url 'weeklysummary'%}" class="nav-link"><i class="fas fa-calendar-week"></i> Weekly Summary</a>
+                <a href="{% url 'emergency'%}" class="nav-link"><i class="fas fa-triangle-exclamation"></i> Emergency</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div><p class="user-name">{{ user.username }}</p><p class="user-status">Patient</p></div>
+                </div>
+                <a href="{% url 'logout'%}" class="logout-btn"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 id="page-title">{{ greeting }}, {{ user.username }} 😊</h1>
+                    <p id="page-subtitle">{{ now|date:"l, d M Y" }}</p>
+                </div>
+                <div class="topbar-right">
+                    {% comment %} <div class="search-box">
+                        <input type="text" placeholder="Search...">
+                        <i class="fas fa-search"></i>
+                    </div> {% endcomment %}
+                    <button class="icon-btn"><a href="{% url 'editProfile'%}"><i class="fas fa-pen"></i></a></button>
+                    
+                    <div class="notification-wrapper">
+                        <button class="icon-btn" onclick="toggleNotifications()">
+                            <i class="fas fa-bell"></i>
+                            {% if alerts_count > 0 %}<span class="notification-badge">{{ alerts_count }}</span>{% endif %}
+                        </button>
+                        <div id="notifDropdown" class="notification-dropdown">
+                            <div class="notif-header">Alerts</div>
+                            {% for alert in alerts %}
+                                <div class="notif-item">
+                                    <i class="fas {{ alert.icon }} notif-icon"></i>
+                                    <div><strong>{{ alert.title }}</strong><br><span style="color:gray;">{{ alert.message }}</span></div>
+                                </div>
+                            {% empty %}
+                                <div style="padding:20px; text-align:center; color:gray;">No new notifications</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-container">
+                <div id="dashboard" class="page active">
+                    
+                    <div class="status-banner {{ input_status.class }}">
+                        <div class="status-content">
+                            <i class="fas {{ input_status.icon }}"></i>
+                            <span>{{ input_status.message }}</span>
+                        </div>
+                        {% if not input_status.filled %}<a href="{% url 'dailyinput' %}" class="status-btn">Fill Now</a>{% endif %}
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header"><h2>Warnings Alerts</h2></div>
+                        <div class="alerts-grid">
+                            {% for alert in alerts %}
+                                <div class="alert-card alert-{{ alert.type }}">
+                                    <i class="fas {{ alert.icon }}"></i>
+                                    <h4>{{ alert.title }}</h4>
+                                    <p>{{ alert.message }}</p>
+                                </div>
+                            {% empty %}
+                                <div class="alert-card alert-info"><i class="fas fa-heartbeat"></i><h4>Health Stable</h4><p>No critical warnings.</p></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if todays_plan %}
+                    <div class="section">
+                        <div class="section-header"><h2 style="color: #4F46E5;"><i class="fas fa-robot"></i> Your AI Routine for Today</h2></div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                            <div style="background: white; padding: 20px; border-radius: 12px; border-left: 5px solid #10b981; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                                <h3 style="color: #10b981; margin-bottom: 10px;"><i class="fas fa-apple-alt"></i> Diet Plan</h3>
+                                <p style="color: #444; line-height: 1.6;">{{ todays_plan.diet_advice }}</p>
+                                <div style="margin-top: 10px; font-size: 0.9em; color: gray;"><strong>Hydration:</strong> {{ todays_plan.hydration_goal }}</div>
+                            </div>
+                            <div style="background: white; padding: 20px; border-radius: 12px; border-left: 5px solid #f59e0b; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                                <h3 style="color: #f59e0b; margin-bottom: 10px;"><i class="fas fa-running"></i> Activity</h3>
+                                <p style="color: #444; line-height: 1.6;">{{ todays_plan.exercise_advice }}</p>
+                            </div>
+                            <div style="background: white; padding: 20px; border-radius: 12px; border-left: 5px solid #ef4444; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                                <h3 style="color: #ef4444; margin-bottom: 10px;"><i class="fas fa-user-md"></i> Medical Advice</h3>
+                                <p style="color: #444; line-height: 1.6;">{{ todays_plan.doctor_advice }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="section">
+                        <h2 class="section-title">Today Overview</h2>
+                        <div class="overview-grid">
+                            <div class="overview-card">
+                                <div class="card-header"><h3>Health Trends</h3><span class="card-icon energy"><i class="fas fa-chart-simple"></i></span></div>
+                                <div style="height: 180px; width: 100%; margin: 10px 0;"><canvas id="energyChart"></canvas></div>
+                            </div>
+                            <div class="overview-card">
+                                <div class="card-header"><h3>Risk</h3><span class="card-icon risk"><i class="fas fa-chart-bar"></i></span></div>
+                                <div style="text-align: center; padding: 15px 0;">
+                                    {% if latest.risk_level == "High" %}<i class="fas fa-exclamation-circle" style="font-size: 50px; color: #ef4444;"></i>
+                                    {% elif latest.risk_level == "Medium" %}<i class="fas fa-exclamation-triangle" style="font-size: 50px; color: #f59e0b;"></i>
+                                    {% else %}<i class="fas fa-check-circle" style="font-size: 50px; color: #10b981;"></i>{% endif %}
+                                </div>
+                                <p class="card-value">{{ latest.risk_level|default:"Low" }}</p>
+                            </div>
+                            <div class="overview-card">
+                                <div class="card-header"><h3>Mood</h3><span class="card-icon mood"><i class="fas fa-smile"></i></span></div>
+                                <div style="text-align: center; font-size: 50px; padding: 15px 0;">
+                                    {% if latest.mood == "Happy" %}😊{% elif latest.mood == "Sad" %}😟{% elif latest.mood == "Anxious" %}😰{% else %}😐{% endif %}
+                                </div>
+                                <p class="card-value">{{ latest.mood|default:"Normal" }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2 class="section-title">Today Summary</h2>
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <div class="summary-header"><div class="summary-icon-box bg-diet"><i class="fas fa-utensils"></i></div><span>Diet Intake</span></div>
+                                <div class="summary-value">{{ latest.meal_type|default:"--" }}</div>
+                                <div class="summary-sub">{{ latest.food_details|default:"No record found" }}</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-header"><div class="summary-icon-box bg-sleep"><i class="fas fa-moon"></i></div><span>Sleep Analysis</span></div>
+                                <div class="summary-value">{{ latest.sleep_hours|default:"0" }} Hours</div>
+                                <div class="summary-sub">Quality: <strong>{{ latest.sleep_quality|default:"N/A" }}</strong></div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-header"><div class="summary-icon-box bg-meds"><i class="fas fa-pills"></i></div><span>Medications</span></div>
+                                {% if input_status.filled %}
+                                    <div class="summary-value" style="color: #166534;">Logged <i class="fas fa-check"></i></div>
+                                    <div class="summary-sub">Morning, Afternoon, Evening</div>
+                                {% else %}
+                                    <div class="summary-value" style="color: #9a3412;">Pending <i class="fas fa-clock"></i></div>
+                                    <div class="summary-sub">Please log daily input</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleNotifications() { document.getElementById("notifDropdown").classList.toggle("active"); }
+        window.onclick = function(e) { if(!e.target.matches('.icon-btn') && !e.target.matches('.icon-btn *')) { document.getElementById("notifDropdown").classList.remove('active'); } }
+
+        const ctx = document.getElementById('energyChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ labels|safe }},
+                datasets: [
+                    { label: 'Energy Level', data: {{ energy_values|safe }}, backgroundColor: '#00C49F', borderRadius: 4, barPercentage: 0.6 },
+                    { label: 'Sleep Hours', data: {{ sleep_values|safe }}, backgroundColor: '#0033CC', borderRadius: 4, barPercentage: 0.6 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'end' } }, scales: { y: { beginAtZero: true, max: 12 }, x: { grid: { display: false } } } }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignIn</title>
+
+    <link rel="icon" type="image/png" href="{% static 'img/logo canfighter1.png' %}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+.bg-body {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* Background image layer */
+.bg-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("{% static 'img/bg-demo2.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    filter: blur(2px);
+    transform: scale(1.1); /* blur edges hide */
+    z-index: -2;
+}
+
+/* White overlay for ad vibe */
+.bg-body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.32);
+    filter: blur(100px);
+    z-index: -1;
+}
+
+/* Main container (form clear rahe) */
+.container {
+    position: relative;
+    z-index: 1;
+}
+/* Hide password reveal icons in various browsers */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+
+        /* Chrome autofill eye */
+        input[type="password"]::-webkit-credentials-auto-fill-button,
+        input[type="password"]::-webkit-textfield-decoration-container {
+            display: none !important;
+            visibility: hidden;
+        }
+
+</style>
+
+</head>
+
+<body class="bg-body">
+    <div class="container">
+
+        <div class="welcome-section">
+            <img src="{% static 'img/logo.jpeg' %}" class="logo">
+            <h2>AI Cancer Care</h2>
+            <p>Empowering lives through intelligent healthcare. Early detection saves lives.</p>
+
+            <a href="{% url 'signup' %}" class="signup-btn">Sign Up</a>
+        </div>
+
+        <div class="login">
+            <form action="{% url 'signin' %}" method="POST">
+                {% csrf_token %}
+
+                <h1>Sign In</h1>
+
+                <div class="input-box">
+                    <input type="text" name="username" placeholder="Username" required>
+                    <i class='bx bxs-user'></i>
+                </div>
+
+                <!-- PASSWORD -->
+            <div class="input-box">
+                <input type="password" id="password" name="password" placeholder="Password" required>
+                <i class="bx bx-show eye-icon"
+                   onclick="togglePassword('password', this)"></i>
+            </div>
+
+                <button type="submit" class="btn">Login</button>
+
+                <p class="register-link">
+                    Don't have an account?
+                    <a href="{% url 'signup' %}">Sign Up</a>
+                </p>
+
+                <div class="social-icon">
+                    {{msg}}
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+function togglePassword(inputId, icon){
+    const input = document.getElementById(inputId);
+
+    if(input.type === "password"){
+        input.type = "text";
+        icon.className = "bx bx-hide eye-icon";
+    } else {
+        input.type = "password";
+        icon.className = "bx bx-show eye-icon";
+    }
+}
+</script>
+</body>
+</html>

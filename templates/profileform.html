@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanFighter - Onboarding</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo-cicle.png' %}">
+    <link rel="stylesheet" href="{% static 'css/profilestyle.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="bg-ai">
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>CanFighter</h2>
+        <p>Your Companion in Cancer Care</p>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-container">
+        <div class="progress" id="progress"></div>
+
+        <div class="progress-step progress-step-active" data-title="Personal">1</div>
+        <div class="progress-step" data-title="Cancer">2</div>
+        <div class="progress-step" data-title="Doctor">3</div>
+        <div class="progress-step" data-title="Submit">4</div>
+    </div>
+
+    <!-- FORM -->
+    <form action="{% url 'profile' %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <!-- STEP 1 : PERSONAL INFO -->
+        <div class="form-step form-step-active">
+            <h3>Personal Information</h3>
+
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" name="fullname" placeholder="Ex: Rahul Sharma" required>
+            </div>
+
+            <div class="input-group">
+                <label>Age</label>
+                <input type="number" name="age" placeholder="Ex: 45" required>
+            </div>
+
+            <div class="input-group">
+                <label>Weight (kg)</label>
+                <input type="number" name="weight" placeholder="Ex: 70">
+            </div>
+
+            <div class="input-group">
+                <label>Gender</label>
+                <select name="gender" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="btns-group">
+                <a href="#" class="btn btn-next">Next <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- STEP 2 : CANCER DETAILS -->
+        <div class="form-step">
+            <h3>Cancer Details</h3>
+
+            <div class="input-group">
+                <label>Cancer Type</label>
+                <input type="text" name="cancer_type" placeholder="Lung, Breast, Colon..." required>
+            </div>
+
+           <div class="input-group">
+    <label>Cancer Stage</label>
+    <select name="cancer_stage" required>
+        <option value="" disabled selected>Select Stage</option>
+        <option value="Stage I">Stage I</option>
+        <option value="Stage II">Stage II</option>
+        <option value="Stage III">Stage III</option>
+        <option value="Stage IV">Stage IV</option>
+    </select>
+</div>
+
+
+      <div class="input-group">
+    <label>Therapy Type</label>
+    <select name="therapy_type" required>
+        <option value="" disabled selected>Select Therapy</option>
+        <option value="Chemotherapy">Chemotherapy</option>
+        <option value="Radiation">Radiation</option>
+        <option value="Surgery">Surgery</option>
+        <option value="Immunotherapy">Immunotherapy</option>
+    </select>
+</div>
+
+
+            <div class="btns-group">
+                <a href="#" class="btn btn-prev"><i class="fas fa-arrow-left"></i> Back</a>
+                <a href="#" class="btn btn-next">Next <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- STEP 3 : DOCTOR DETAILS -->
+        <div class="form-step">
+            <h3>Doctor / Hospital Details</h3>
+
+            <div class="input-group">
+                <label>Doctor Name</label>
+                <input type="text" name="doctor_name" placeholder="Dr. Amit Verma" required>
+            </div>
+
+            <div class="input-group">
+                <label>Hospital / Clinic Name</label>
+                <input type="text" name="hospital_name" placeholder="Apollo Hospital">
+            </div>
+
+            <div class="input-group">
+                <label>Doctor Mobile Number</label>
+                <input type="tel" name="doctor_mobile" placeholder="Ex: 9876543210" required>
+            </div>
+
+            <div class="input-group">
+                <label>Doctor Email</label>
+                <input type="email" name="doctor_email" placeholder="doctor@email.com">
+            </div>
+
+            <div class="btns-group">
+                <a href="#" class="btn btn-prev"><i class="fas fa-arrow-left"></i> Back</a>
+                <a href="#" class="btn btn-next">Next <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <!-- STEP 4 : REPORT UPLOAD -->
+        <div class="form-step">
+            <h3>Upload Medical Reports</h3>
+
+            <div class="input-group upload-box">
+                <label>Upload Medical Report</label>
+                <input type="file" name="report">
+                <small>PDF</small>
+            </div>
+
+            <div class="summary-box">
+                <p>Please review all details before submitting.</p>
+            </div>
+
+            <div class="btns-group">
+                <a href="#" class="btn btn-prev"><i class="fas fa-arrow-left"></i> Back</a>
+                <button type="submit" class="btn btn-submit">
+                    Submit Details
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+    <!-- SUCCESS MESSAGE -->
+    <div class="success-message" id="successMessage">
+        <div class="icon-circle">
+            <i class="fas fa-check"></i>
+        </div>
+        <h3>Profile Created!</h3>
+        <p>Your <strong>CanFighter</strong> profile has been created successfully.</p>
+    </div>
+
+</div>
+
+<script src="{% static 'js/profilescript.js' %}"></script>
+
+</body>
+</html>

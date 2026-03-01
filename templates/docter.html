@@ -1,0 +1,374 @@
+{% load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CanFighter - Doctor Panel</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="{% static "css/index.css" %}">
+<style>
+  /* Custom Blue & White Theme (Matches Daily Input) */
+  .page-container {
+    background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+  }
+  .daily-wrapper {
+    max-width: 100%;
+    margin: 0 auto;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 50, 150, 0.1);
+    border: 1px solid #bfdbfe;
+    background: #ffffff;
+    overflow: hidden;
+    position: relative;
+    padding: 30px;
+  }
+  .daily-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+  }
+  
+  /* Card & Inputs */
+  .daily-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: none;
+  }
+  .daily-card label {
+    color: #1e3a8a;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .daily-card input:not([type="range"]), 
+  .daily-card select, 
+  .daily-card textarea {
+    border: 2px solid #e2e8f0;
+    background-color: #ffffff;
+    color: #334155;
+    border-radius: 10px;
+    padding: 12px 15px;
+    width: 100%;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+  .daily-card input:focus, .daily-card select:focus, .daily-card textarea:focus {
+    border-color: #3b82f6;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+  }
+
+  /* Buttons */
+  .btn-daily { border-radius: 10px; font-weight: 600; letter-spacing: 0.5px; padding: 12px 24px; }
+  .btn-daily.next, .btn-daily.submit { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+  .btn-daily.next:hover, .btn-daily.submit:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); transform: translateY(-2px); }
+  .btn-daily.back { background: #e2e8f0; color: #475569; }
+  .btn-daily.back:hover { background: #cbd5e1; }
+  
+  /* Stepper Active Colors */
+  .dot.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
+  .line.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  
+  /* AI Hint */
+  .ai-hint { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e40af; border-radius: 8px; padding: 12px; }
+</style>
+</head>
+
+<body>
+<div class="dashboard">
+
+<!-- ================= SIDEBAR ================= -->
+{% comment %} <aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <img src="logo canfighter1.png" alt="CanFighter Logo" style="height: 30px; margin-right: 0px;">
+      <span>CanFighter</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-link">
+      <i class="fas fa-home"></i> Dashboard
+    </a>
+    <a href="daily_input .html" class="nav-link">
+      <i class="fas fa-edit"></i> Daily Input
+    </a>
+    <a href="docter.html" class="nav-link active">
+      <i class="fas fa-stethoscope"></i> Doctor Panel
+    </a>
+    <!-- <a href="analysis.html" class="nav-link">
+      <i class="fas fa-brain"></i> AI Analysis
+    </a> -->
+    <a href="emergency.html" class="nav-link">
+      <i class="fas fa-triangle-exclamation"></i> Emergency
+    </a>
+    <a href="weekly_summary.html" class="nav-link">
+      <i class="fas fa-calendar-week"></i> Weekly Summary
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <img src="https://via.placeholder.com/40" alt="User">
+      <div>
+        <p class="user-name">Adam Johnson</p>
+        <p class="user-status">Patient</p>
+      </div>
+      <a href="edit_profile.html" style="color: rgba(255,255,255,0.6); margin-left: 10px;" title="Edit Profile"><i class="fas fa-pen" style="font-size: 12px;"></i></a>
+    </div>
+    <a href="#" class="logout-btn">
+      <i class="fas fa-sign-out-alt"></i>
+    </a>
+  </div>
+</aside> {% endcomment %}
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <img src="{% static 'img/logo canfighter1.png' %}" alt="Logo" style="height: 30px;">
+            <span>CanFighter</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="{% url 'index' %}" class="nav-link">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+
+        {% if input_status.filled %}
+            <a href="javascript:void(0);" class="nav-link" style="opacity:0.7; cursor:not-allowed;">
+                <i class="fas fa-check-circle" style="color:#10b981;"></i> Daily Input
+            </a>
+        {% else %}
+            <a href="{% url 'dailyinput' %}" class="nav-link">
+                <i class="fas fa-edit"></i> Daily Input
+            </a>
+        {% endif %}
+
+        <a href="{% url 'daily_routine' %}" class="nav-link">
+            <i class="fas fa-clipboard-list"></i> Daily Routine
+        </a>
+
+        <!-- DOCTOR PANEL ACTIVE -->
+        <a href="{% url 'doctorpanel' %}" class="nav-link active">
+            <i class="fas fa-stethoscope"></i> Doctor Panel
+        </a>
+
+        
+
+        <a href="{% url 'reports_list' %}" class="nav-link">
+            <i class="fas fa-file-medical"></i> Reports
+        </a>
+
+        <a href="{% url 'weeklysummary' %}" class="nav-link">
+            <i class="fas fa-calendar-week"></i> Weekly Summary
+        </a>
+
+        <a href="{% url 'emergency' %}" class="nav-link">
+            <i class="fas fa-triangle-exclamation"></i> Emergency
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div>
+                <p class="user-name">{{ user.username }}</p>
+                <p class="user-status">Patient</p>
+            </div>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+        </a>
+    </div>
+</aside>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="main-content">
+
+<header class="topbar">
+  <div class="topbar-left">
+    <h1>Doctor Panel</h1>
+    <p>AI + Doctor Treatment Planning</p>
+  </div>
+
+  <div class="topbar-right">
+    <a href="edit_profile.html" class="icon-btn"><i class="fas fa-pen"></i></a>
+    <button class="icon-btn">
+      <i class="fas fa-bell"></i>
+      <span class="notification-badge">3</span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= DOCTOR PLAN ================= -->
+<div class="page-container">
+<div class="daily-wrapper">
+
+<!-- STEPPER -->
+<div class="stepper">
+  <div class="dot active" id="dp0">1</div>
+  <div class="line" id="dl1"></div>
+  <div class="dot" id="dp1">2</div>
+  <div class="line" id="dl2"></div>
+  <div class="dot" id="dp2">3</div>
+  <div class="line" id="dl3"></div>
+  <div class="dot" id="dp3">4</div>
+</div>
+
+<form id="doctorForm">
+
+<!-- STEP 1 -->
+<div class="step active">
+  <div class="daily-card">
+    <h3>🧠 Patient Assessment</h3>
+
+    <label>Overall Condition</label>
+    <select id="condition">
+      <option>Stable</option>
+      <option>Needs Attention</option>
+      <option>Critical</option>
+    </select>
+
+    <label>Risk Level</label>
+    <select id="risk">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+    </select>
+
+    <label>Doctor Observation</label>
+    <textarea id="observation" placeholder="Doctor notes..."></textarea>
+  </div>
+
+  <div class="daily-actions">
+    <button type="button" class="btn-daily next" onclick="dpNext()">Next ➜</button>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step">
+  <div class="daily-card">
+    <h3>🍽️ Diet Plan</h3>
+
+    <label>Breakfast</label>
+    <input type="text" placeholder="e.g. Oats, fruits">
+
+    <label>Lunch</label>
+    <input type="text" placeholder="e.g. Dal, rice, vegetables">
+
+    <label>Dinner</label>
+    <input type="text" placeholder="e.g. Light soup, chapati">
+
+    <div class="ai-hint">
+      🤖 AI will adjust nutrition based on energy & risk
+    </div>
+  </div>
+
+  <div class="daily-actions">
+    <button type="button" class="btn-daily back" onclick="dpPrev()">⬅ Back</button>
+    <button type="button" class="btn-daily next" onclick="dpNext()">Next ➜</button>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step">
+  <div class="daily-card">
+    <h3>💊 Medication & Activity</h3>
+
+    <label>Medicines</label>
+    <textarea placeholder="Medicine name + dosage"></textarea>
+
+    <label>Physical Activity</label>
+    <select>
+      <option>Rest Only</option>
+      <option>Light Walk</option>
+      <option>Physiotherapy</option>
+    </select>
+
+    <label>Precautions</label>
+    <textarea placeholder="Any warnings or restrictions"></textarea>
+  </div>
+
+  <div class="daily-actions">
+    <button type="button" class="btn-daily back" onclick="dpPrev()">⬅ Back</button>
+    <button type="button" class="btn-daily next" onclick="dpNext()">Next ➜</button>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step">
+  <div class="daily-card">
+    <h3>🤖 AI + Doctor Final Plan</h3>
+
+    <label>AI Recommendation</label>
+    <textarea readonly>
+High-protein diet, hydration focus, low physical stress
+    </textarea>
+
+    <label>Doctor Final Notes</label>
+    <textarea placeholder="Final instructions for patient"></textarea>
+  </div>
+
+  <div class="daily-actions">
+    <button type="button" class="btn-daily back" onclick="dpPrev()">⬅ Back</button>
+    <button type="submit" class="btn-daily submit">✅ Save Doctor Plan</button>
+  </div>
+</div>
+
+</form>
+</div>
+</div>
+
+</main>
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+let dpStep = 0;
+const dpSteps = document.querySelectorAll(".step");
+
+function updateDPStepper(){
+  for(let i=0;i<4;i++){
+    const d = document.getElementById("dp"+i);
+    const l = document.getElementById("dl"+i);
+    if(d) d.classList.toggle("active", i<=dpStep);
+    if(l && i>0) l.classList.toggle("active", i<=dpStep);
+  }
+}
+
+function showDPStep(){
+  dpSteps.forEach(s => s.classList.remove("active"));
+  dpSteps[dpStep].classList.add("active");
+  updateDPStepper();
+}
+
+function dpNext(){
+  if(dpStep < dpSteps.length - 1){
+    dpStep++;
+    showDPStep();
+  }
+}
+
+function dpPrev(){
+  if(dpStep > 0){
+    dpStep--;
+    showDPStep();
+  }
+}
+
+document.getElementById("doctorForm").onsubmit = e => {
+  e.preventDefault();
+  alert("✅ Doctor plan saved successfully!");
+};
+</script>
+
+</body>
+</html>
