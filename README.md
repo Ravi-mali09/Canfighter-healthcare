@@ -8,9 +8,6 @@
 
 **Canfighter Healthcare** is a Django-based healthcare support web application designed to help cancer patients and caregivers manage health profiles, log daily symptoms, receive AI-assisted routine suggestions, maintain emergency contacts, and generate weekly PDF summaries.
 
-> [!NOTE]
-> Sensitive files (`db.sqlite3`, uploaded `media/` files, compiled `__pycache__/`, and hardcoded API keys) have been removed from the repository for security. Core app modules (`Authantication_App/models.py`, `views.py`, `urls.py`) should be synced from the local development environment before running locally.
-
 ---
 
 ## ✨ Key Features
