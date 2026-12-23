@@ -1,20 +1,28 @@
 import os
 from pathlib import Path
 
+# Load environment variables from .env if python-dotenv is installed
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-!ml6a#wmtchm$3&x246wrz8#%h@6t9lgm%=0y-juxnuxa)=obz'
+# SECURITY WARNING: set DJANGO_SECRET_KEY in your environment or .env file.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-change-me-in-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -105,16 +113,17 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
-# Development ke liye:
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
-#this is for image / file input 
+# Media uploads
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# ================= AI SETTINGS =================
 # Default primary key field type
-GEMINI_API_KEY = "AIzaSyB8RhZziX19iKZ9Q00JcHSxGBcbRoretUs"
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# ================= AI SETTINGS =================
+# Set GEMINI_API_KEY in your environment or .env file.
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
